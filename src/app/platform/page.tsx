@@ -6,6 +6,8 @@ import { buttonClasses } from '@/components/ui/Button'
 import { IconPlate, type IconName } from '@/components/ui/Icon'
 import { VideoFacade } from '@/components/VideoFacade'
 import { WhatsAppButton } from '@/components/WhatsAppButton'
+import { Notice } from '@/components/Notice'
+import { SECOND_BACC_NOV_DEC_OFFER } from '@/content/announcements'
 import { JsonLd } from '@/components/JsonLd'
 import { pageGraph } from '@/lib/schema-org'
 import { platform } from '@/content/copy'
@@ -37,7 +39,8 @@ export const metadata: Metadata = {
  * sign-in-before-paying warning still sits right above the button: a student
  * who pays before signing in ends up with a payment and no account.
  *
- * No prices here on purpose: prices are not stated publicly.
+ * No prices here on purpose: prices are not stated publicly. One exception,
+ * the owner's call: the Nov + Dec offer card at the top (BIZ-49).
  */
 export default function PlatformPage() {
   return (
@@ -49,6 +52,11 @@ export default function PlatformPage() {
         title={platform.hero.title}
         lead={platform.hero.lead}
       />
+
+      {/* The offer the top bar links here for. No button: this is the page it would send to. */}
+      <Section width="prose">
+        <Notice notice={{ ...SECOND_BACC_NOV_DEC_OFFER, cta: undefined }} variant="card" />
+      </Section>
 
       <Section width="prose">
         <h2 data-reveal className="mb-5 text-title font-extrabold text-ink">

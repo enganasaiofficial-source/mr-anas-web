@@ -59,8 +59,24 @@ export const SECOND_BACC_UNIT_1_RESULTS: Announcement = {
   endsAt: '2026-11-15T23:59:00+02:00',
 }
 
+/**
+ * The November + December offer (mr-anas-hq BIZ-49): a separate Code Up course
+ * at 300 EGP, open to anyone, with the term book free. The price is shown on
+ * purpose — the owner chose to publish this one (2026-11-23), an exception to
+ * BIZ-12. It goes when December does.
+ */
+export const SECOND_BACC_NOV_DEC_OFFER: Announcement = {
+  short: 'عرض تانية بكالوريا: شهري نوفمبر وديسمبر بـ ٣٠٠ جنيه بس، ومعاهم كتاب الترم الأول مجانًا · اعرف إزاي تشترك',
+  title: 'عرض نوفمبر وديسمبر: ٣٠٠ جنيه، والكتاب مجانًا',
+  body: 'شهرين كاملين على منصة كود أب بـ ٣٠٠ جنيه بدل ٣٦٠، ومعاهم كتاب الترم الأول (الوحدتين التالتة والرابعة: الشرح والتدريبات والإجابات) مجانًا. العرض مفتوح لأي طالب، سواء مشترك قبل كده أو لأ، وكمان لو فاتك شهر وعايز تلحق.',
+  href: '/platform',
+  cta: 'اعرف إزاي تشترك',
+  endsAt: '2026-12-31T23:59:00+02:00',
+}
+
 /** Top bar, in order. Expired ones hide themselves. */
 export const SITE_NOTICES: readonly Announcement[] = [
+  SECOND_BACC_NOV_DEC_OFFER,
   SECOND_BACC_UNIT_1_RESULTS,
   SECOND_BACC_MOVED_TO_CODE_UP,
   SECOND_BACC_COMPREHENSIVE_EXAM,
