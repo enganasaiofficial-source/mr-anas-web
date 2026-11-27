@@ -15,6 +15,7 @@ import {
   defaultPlan,
   seasonMonths,
 } from '../src/lib/finance.ts'
+import { summarizeLedger } from '../src/lib/ledger.ts'
 
 let failures = 0
 let checks = 0
@@ -104,6 +105,34 @@ console.log('\nActuals')
   near('actual profit: 8,000 − 16,500 = −8,500', months[0].actual.profit, -8500)
   near('months with no actuals stay empty', months[1].actual === null ? 1 : 0, 1)
   near('totals count one month of actuals', totals.actualMonths, 1)
+}
+
+console.log('\nLedger (كشف الحساب) — the opening rows of migration 015 plus two expenses')
+{
+  const line = (direction, amount, status) => ({
+    id: '',
+    date: '2026-11-01',
+    party: 'x',
+    direction,
+    amount,
+    status,
+    period: null,
+    note: null,
+  })
+  const s = summarizeLedger([
+    line('in', 2372, 'done'),
+    line('in', 11887.75, 'due'),
+    line('in', 135, 'deferred'),
+    line('out', 500, 'done'),
+    line('out', 200, 'due'),
+  ])
+  near('received: September settlement 2,372', s.received, 2372)
+  near('due in: October settlement 11,887.75', s.dueIn, 11887.75)
+  near('deferred stays out of due: 135', s.deferredIn, 135)
+  near('paid out: 500', s.paid, 500)
+  near('due out: 200', s.dueOut, 200)
+  near('net: 2,372 − 500 = 1,872', s.net, 1872)
+  near('empty ledger nets to zero', summarizeLedger([]).net, 0)
 }
 
 console.log(`\n${checks - failures}/${checks} passed`)

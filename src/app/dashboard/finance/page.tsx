@@ -144,12 +144,18 @@ export default async function FinancePage() {
 
   return (
     <Shell user={user}>
-      <nav className="mb-5">
+      <nav className="mb-5 flex flex-wrap items-center gap-4">
         <Link
           href="/dashboard"
           className="text-xs font-bold text-gold transition-colors duration-200 hover:text-ink"
         >
           ← رجوع لقائمة الطلبة
+        </Link>
+        <Link
+          href="/dashboard/finance/ledger"
+          className="rounded border border-gold/40 px-3 py-2 text-xs font-bold text-gold transition-colors duration-200 hover:bg-gold/10"
+        >
+          كشف الحساب ←
         </Link>
       </nav>
 
