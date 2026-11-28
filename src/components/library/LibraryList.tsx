@@ -12,7 +12,7 @@ import { KIND_LABEL, type LibraryItem } from '@/content/library'
  * instead of linking to nothing — the same honesty as a lesson step.
  */
 /** An answer key gets a check mark and «نزّل الحل»; everything else is a book. */
-const isAnswers = (i: LibraryItem) => i.kind === 'answers' || i.kind === 'weekly'
+const isAnswers = (i: LibraryItem) => i.kind === 'answers' || i.kind === 'weekly' || i.kind === 'questions'
 
 export function LibraryList({
   items,
@@ -48,7 +48,7 @@ export function LibraryList({
               className="inline-flex min-h-[2.75rem] shrink-0 items-center justify-center gap-2 rounded bg-gold px-5 text-sm font-extrabold text-navy transition-colors duration-200 hover:bg-gold-deep hover:text-ink"
             >
               <Icon name="book" size={18} />
-              {cta ?? (isAnswers(item) ? 'نزّل الحل' : 'نزّل PDF')}
+              {item.cta ?? cta ?? (isAnswers(item) ? 'نزّل الحل' : 'نزّل PDF')}
             </a>
           ) : (
             <span className="inline-flex min-h-[2.75rem] shrink-0 items-center justify-center rounded border border-dashed border-navy-line px-5 text-sm font-bold text-ink-faint">

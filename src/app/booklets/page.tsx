@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import { Section } from '@/components/ui/Section'
 import { PageHero } from '@/components/ui/PageHero'
 import { LibraryList } from '@/components/library/LibraryList'
-import { BOOKLETS, ANSWER_KEYS, lectureBooklets, unitItems, type LibraryItem } from '@/content/library'
+import { BOOKLETS, ANSWER_KEYS, MONTHLY_REVIEWS, lectureBooklets, unitItems, type LibraryItem } from '@/content/library'
 import { UNITS, unitLabel } from '@/content/lessons'
 import type { Grade } from '@/content/site'
 
@@ -40,6 +40,15 @@ export default function BookletsPage() {
           id="second-bacc"
           title="تانية بكالوريا"
           grade="second_bacc"
+          before={
+            <UnitBlock
+              id="second-bacc-monthly"
+              eyebrow="المراجعات الشهرية"
+              title="مراجعة شهر نوفمبر — الدرسين 2-2 و2-3 والوحدة الثالثة كاملة"
+              note="معاها فيديو المراجعة على يوتيوب. الامتحان من التقييمات، فحل البنك كله وبعدين قارن إجابتك بالنموذج."
+              items={MONTHLY_REVIEWS.filter((i) => i.grade === 'second_bacc')}
+            />
+          }
           after={
             <UnitBlock
               id="second-bacc-practical"
@@ -74,11 +83,13 @@ function GradeBlock({
   id,
   title,
   grade,
+  before,
   after,
 }: {
   id: string
   title: string
   grade: Grade
+  before?: React.ReactNode
   after?: React.ReactNode
 }) {
   const units = UNITS[grade]
@@ -88,6 +99,7 @@ function GradeBlock({
   return (
     <section id={id} className="mb-16 scroll-mt-24">
       <h2 className="mb-6 border-b border-navy-line pb-3 text-title font-extrabold text-ink">{title}</h2>
+      {before}
       {units.map((u) => (
         <UnitBlock
           key={u.n}

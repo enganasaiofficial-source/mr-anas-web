@@ -30,8 +30,39 @@ export type LibraryItem = {
   /** The unit it belongs to. Absent: the practical, or a weekly sheet. */
   unit?: number
   /** What it is, for the label on the row: شرح · تدريبات · حل التقييمات … */
-  kind: 'explain' | 'practice' | 'answers' | 'lecture' | 'practical' | 'weekly'
+  kind: 'explain' | 'practice' | 'answers' | 'lecture' | 'practical' | 'weekly' | 'review' | 'questions'
+  /** Button text when it is not a PDF (an interactive page). */
+  cta?: string
 }
+
+// ── المراجعات الشهرية ────────────────────────────────────────────────────────
+
+/**
+ * The monthly review that goes with each month's exam (owner, 2026-11-28):
+ * the review video is on YouTube, and these are the files under it — the
+ * explanation booklet and an interactive bank where every answer hides under
+ * «أظهر الإجابة». Built in mr-anas-hq, curriculum/second-bacc/monthly/m02-november-review
+ * (questions/build.py → public/interactive/second-bacc/november-review-questions).
+ */
+export const MONTHLY_REVIEWS: readonly LibraryItem[] = [
+  {
+    id: 'second-bacc-november-review-explain',
+    kind: 'review',
+    grade: 'second_bacc',
+    title: 'ملزمة شرح مراجعة شهر نوفمبر',
+    blurb: 'شرح تفصيلي للدروس 2-2 و2-3 والوحدة الثالثة كاملة بترتيب فيديو المراجعة، ومعاه تريكات الامتحان و«احترس».',
+  },
+  {
+    id: 'second-bacc-november-review-questions',
+    kind: 'questions',
+    grade: 'second_bacc',
+    title: 'بنك أسئلة مراجعة شهر نوفمبر — ١٠٠ سؤال بالإجابات',
+    blurb: '٢٠ سؤال لكل درس من تقييمات الوزارة وكتاب المدرسة: مقالي تحته «أظهر الإجابة» بالإجابة النموذجية، واختيار من متعدد بيتصحح أول ما تختار.',
+    url: '/interactive/second-bacc/november-review-questions',
+    meta: '٦٠ مقالي · ٤٠ اختيار من متعدد',
+    cta: 'افتح الأسئلة',
+  },
+]
 
 // ── الملازم ──────────────────────────────────────────────────────────────────
 
@@ -216,7 +247,7 @@ export function itemsFor(list: readonly LibraryItem[], grade: Grade): LibraryIte
   return list.filter((i) => i.grade === grade)
 }
 
-const KIND_ORDER: LibraryItem['kind'][] = ['explain', 'practice', 'answers', 'lecture', 'practical', 'weekly']
+const KIND_ORDER: LibraryItem['kind'][] = ['review', 'questions', 'explain', 'practice', 'answers', 'lecture', 'practical', 'weekly']
 
 /** Everything of one grade and one unit: the booklet, the practice book, then the answer key. */
 export function unitItems(grade: Grade, unit: number): LibraryItem[] {
@@ -232,4 +263,6 @@ export const KIND_LABEL: Record<LibraryItem['kind'], string> = {
   lecture: 'ملزمة المحاضرة',
   practical: 'العملي',
   weekly: 'تقييم أسبوعي',
+  review: 'ملزمة المراجعة',
+  questions: 'بنك أسئلة تفاعلي',
 }
