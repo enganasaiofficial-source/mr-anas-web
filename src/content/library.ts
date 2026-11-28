@@ -50,7 +50,9 @@ export const MONTHLY_REVIEWS: readonly LibraryItem[] = [
     kind: 'review',
     grade: 'second_bacc',
     title: 'ملزمة شرح مراجعة شهر نوفمبر',
-    blurb: 'شرح تفصيلي للدروس 2-2 و2-3 والوحدة الثالثة كاملة بترتيب فيديو المراجعة، ومعاه تريكات الامتحان و«احترس».',
+    blurb: 'شرح تفصيلي للدروس 2-2 و2-3 والوحدة الثالثة كاملة بترتيب فيديو المراجعة، وفي كل جزء «احفظها كده» وتريكات المستر وتركات التقييمات.',
+    url: '/files/booklets/second-bacc-november-review-explain.pdf',
+    meta: '١٣ صفحة · شرح + فهرس',
   },
   {
     id: 'second-bacc-november-review-questions',
