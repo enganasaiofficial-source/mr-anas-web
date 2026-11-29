@@ -64,6 +64,16 @@ export const MONTHLY_REVIEWS: readonly LibraryItem[] = [
     meta: '٦٠ مقالي · ٤٠ اختيار من متعدد',
     cta: 'افتح الأسئلة',
   },
+  {
+    // mr-anas-hq: curriculum/first-sec/monthly/m02-november-review (content/book.yaml, owner 2026-11-29)
+    id: 'first-sec-november-review',
+    kind: 'review',
+    grade: 'first_sec',
+    title: 'ملزمة مراجعة شهر نوفمبر',
+    blurb: 'الشرح بترتيب فيديو المراجعة (6-6 و6-8 و6-10 والوحدة السابعة كاملة) مع التريكات، و٥٠ سؤال من التقييمات الأسبوعية وكتاب الوزارة، ونموذج الإجابة في الآخر.',
+    url: '/files/booklets/first-sec-november-review.pdf',
+    meta: '١٣ صفحة · شرح + ٥٠ سؤال بالإجابات',
+  },
 ]
 
 // ── الملازم ──────────────────────────────────────────────────────────────────
