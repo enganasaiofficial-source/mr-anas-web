@@ -63,6 +63,15 @@ export default function BookletsPage() {
           id="first-sec"
           title="أولى ثانوي"
           grade="first_sec"
+          before={
+            <UnitBlock
+              id="first-sec-monthly"
+              eyebrow="المراجعات الشهرية"
+              title="مراجعة شهر نوفمبر — من الوحدة السادسة 6-6 و6-8 و6-10، والوحدة السابعة كاملة"
+              note="حل الأسئلة الأول، وبعدين قارن إجابتك بنموذج الإجابة في آخر الملزمة."
+              items={MONTHLY_REVIEWS.filter((i) => i.grade === 'first_sec')}
+            />
+          }
           after={
             <UnitBlock
               id="first-sec-weekly"
