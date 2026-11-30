@@ -46,6 +46,17 @@ export type LibraryItem = {
  */
 export const MONTHLY_REVIEWS: readonly LibraryItem[] = [
   {
+    // The review video itself (owner, 2026-12-01): the booklet and the bank below go with it.
+    id: 'second-bacc-november-review-video',
+    kind: 'review',
+    grade: 'second_bacc',
+    title: 'فيديو مراجعة شهر نوفمبر على يوتيوب',
+    blurb: 'الخمس دروس في فيديو واحد: 2-2 و2-3 والوحدة الثالثة كاملة، وفي كل درس الأفكار والتريكات وأسئلة التقييمات المقالية بإجاباتها و«اختبر نفسك»، وفصول تنقلك لأي درس على طول.',
+    url: 'https://youtu.be/pRbr146FUz0',
+    meta: 'ساعتين و٥ دقايق · ٥ دروس',
+    cta: 'شاهد الفيديو',
+  },
+  {
     id: 'second-bacc-november-review-explain',
     kind: 'review',
     grade: 'second_bacc',
