@@ -65,6 +65,17 @@ export const MONTHLY_REVIEWS: readonly LibraryItem[] = [
     cta: 'افتح الأسئلة',
   },
   {
+    // The review video itself (owner, 2026-12-01): the booklet below is the file that goes with it.
+    id: 'first-sec-november-review-video',
+    kind: 'review',
+    grade: 'first_sec',
+    title: 'فيديو مراجعة شهر نوفمبر على يوتيوب',
+    blurb: 'المراجعة كاملة في فيديو واحد: التنبيهات، وبعدها الخمس أجزاء، وفي كل جزء الشرح والتريكات و«اختبر نفسك»، وفصول تنقلك لأي جزء على طول.',
+    url: 'https://youtu.be/xdfpNXcS-_4',
+    meta: 'ساعة و١٤ دقيقة · ٥ أجزاء',
+    cta: 'شاهد الفيديو',
+  },
+  {
     // mr-anas-hq: curriculum/first-sec/monthly/m02-november-review (content/book.yaml, owner 2026-11-29)
     id: 'first-sec-november-review',
     kind: 'review',
