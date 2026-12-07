@@ -339,7 +339,7 @@ function ResultCard({ done, onBack }: { done: Done; onBack: () => void }) {
         <p className="mt-4 text-body text-ink-muted">النتيجة هتظهر في صفحة «رصيدي» قريب.</p>
       )}
       <p className="mt-4 text-xs text-ink-muted">
-        المقالي بيتصحح خلال الأسبوع، ودرجته والإجمالي بيظهروا هنا. والإجابات الصح مش بتظهر، عشان الامتحان لسه مفتوح لباقي الطلبة.
+        المقالي بيتصحح بعدين، ودرجته والإجمالي بيظهروا في صفحة الامتحان. والإجابات الصح مش بتظهر، عشان الامتحان لسه مفتوح لباقي الطلبة.
       </p>
       {done.receipt && (
         <div className="mx-auto mt-6 max-w-xs rounded border border-gold/50 bg-gold/10 p-4">

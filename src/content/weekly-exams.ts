@@ -10,7 +10,7 @@
  *  - In order: an exam opens for a student only after they finished the one
  *    before it (handed in, or their time ran out).
  *  - 40 questions, 60 minutes, 70 marks: 28 mcq + 6 term = 40 marked on the
- *    spot; 6 essays = 30 marked once a week.
+ *    spot; 6 essays = 30 marked by the owner and Claude from time to time.
  *  - One attempt per phone per exam. After handing in: the instant mark and
  *    which lessons the mistakes were in — never the right answers, because the
  *    exam stays open for weeks.
@@ -82,7 +82,7 @@ export const WEEKLY_RULES: string[] = [
   'الامتحانات بالترتيب: امتحان الأسبوع الجديد بيفتح لك بعد ما تخلّص اللي قبله.',
   'لو النت قطع أو الموبايل قفل، ادخل تاني بنفس الاسم والرقم: هتلاقي إجاباتك، والوقت ماشي.',
   'النسخ واللصق ممنوعين، وخروجك من صفحة الامتحان بيتسجّل.',
-  'الاختيار والمصطلح بيتصححوا أول ما تسلّم. والمقالي بيتصحح خلال الأسبوع، ودرجته بتظهر في صفحة «رصيدي».',
+  'الاختيار والمصطلح بيتصححوا أول ما تسلّم. والمقالي بيتصحح بعدين، ودرجته والإجمالي بيظهروا في نفس الصفحة.',
   'اللي يجيب ٩٠٪ أو أكتر في امتحان ياخد خصم ٥٪، والخصم بيتجمع من كل امتحان لحد ٥٠٪، ويتصرف مرة واحدة على أي باقة.',
 ]
 
