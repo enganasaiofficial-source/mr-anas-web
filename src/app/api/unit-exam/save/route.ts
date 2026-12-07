@@ -18,7 +18,7 @@ export const dynamic = 'force-dynamic'
  * the hand-in, nothing is written.
  */
 const GRACE_MS = 60_000
-const QUESTION_ID = /^((me|ue)-\d{2}|bonus|draft)$/
+const QUESTION_ID = /^((me|ue|w\d{2})-\d{2}|bonus|draft)$/ // w01-07 = weekly exam 1
 
 const Body = z.object({
   token: z.string().max(2000),

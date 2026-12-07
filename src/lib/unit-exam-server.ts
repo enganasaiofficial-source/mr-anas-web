@@ -15,9 +15,12 @@ function secret() {
   return deriveSecret(process.env.DASHBOARD_SESSION_SECRET, resolveConfig().key)
 }
 
-/** Valid until an hour after the exam closes — long enough for any resume. */
-export function issuePass(p: UnitExamPass): string {
-  const ttl = Date.parse(UNIT_EXAM.closesAt) + 3_600_000 - Date.now()
+/**
+ * Valid until an hour after the exam closes — long enough for any resume.
+ * The weekly exams stay open for weeks, so they pass their own lifetime.
+ */
+export function issuePass(p: UnitExamPass, ttlMs?: number): string {
+  const ttl = ttlMs ?? Date.parse(UNIT_EXAM.closesAt) + 3_600_000 - Date.now()
   return signPayload(p, secret(), Math.max(ttl, 3_600_000))
 }
 

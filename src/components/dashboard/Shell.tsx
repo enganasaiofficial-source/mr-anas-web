@@ -59,6 +59,13 @@ export function Shell({
             </Link>
 
             <Link
+              href="/dashboard/weekly-exam"
+              className="rounded border border-gold/40 px-3 py-2 text-xs font-bold text-gold transition-colors duration-200 hover:bg-gold/10"
+            >
+              امتحان الجمعة
+            </Link>
+
+            <Link
               href="/dashboard/register"
               className="rounded border border-navy-line px-3 py-2 text-xs font-bold text-ink-muted transition-colors duration-200 hover:border-gold/50 hover:text-gold"
             >

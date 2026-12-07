@@ -56,11 +56,18 @@ type Props = {
   /** Set when the attempt was already handed in. */
   receipt?: string | null
   preview?: boolean
+  /** Hand-in endpoint. The weekly exam marks on hand-in: /api/weekly-exam/submit. */
+  submitUrl?: string
+  /** Called with the hand-in response; the parent shows its own result screen. */
+  onHandedIn?: (data: Record<string, unknown>) => void
 }
 
 type Kept = { answers: Answers; flags: Record<string, boolean>; revs: Record<string, number> }
 
-export function ExamRoom({ exam, student, endsAt, serverNow, storageKey, token, initial, receipt: initialReceipt, preview }: Props) {
+export function ExamRoom({
+  exam, student, endsAt, serverNow, storageKey, token, initial, receipt: initialReceipt, preview,
+  submitUrl = '/api/unit-exam/submit', onHandedIn,
+}: Props) {
   // ── answers, flags and revisions: device copy merged with the server's ──
   const [answers, setAnswers] = useState<Answers>({})
   const [flags, setFlags] = useState<Record<string, boolean>>({})
@@ -371,13 +378,21 @@ export function ExamRoom({ exam, student, endsAt, serverNow, storageKey, token, 
     }
     if (pending.current.size && !closedByServer) return setHanding('failed')
     try {
-      const res = await fetch('/api/unit-exam/submit', {
+      const res = await fetch(submitUrl, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ token }),
       })
       const data = await res.json()
       if (!data.ok) return setHanding('failed')
+      if (onHandedIn) {
+        try {
+          localStorage.removeItem(storageKey)
+        } catch {
+          /* nothing kept */
+        }
+        return onHandedIn(data)
+      }
       setReceipt(data.receipt)
       window.scrollTo(0, 0)
     } catch {
@@ -768,6 +783,16 @@ function OpenBody({ item, value, disabled, onChange, onPaste }: {
   onChange: (v: AnswerValue) => void; onPaste: (e: React.ClipboardEvent) => void
 }) {
   const v = value ?? item.parts.map(() => '')
+  // One part with no sub-question (the weekly essays): just the answer box.
+  if (item.parts.length === 1 && !item.parts[0].q) {
+    return (
+      <>
+        <p className="exam-stem">{item.stem}</p>
+        <textarea className="exam-input mt-3 min-h-40" disabled={disabled} value={v[0]} onPaste={onPaste}
+          placeholder="اكتب إجابتك بأسلوبك" onChange={(e) => onChange([e.target.value])} />
+      </>
+    )
+  }
   return (
     <>
       <p className="exam-stem">{item.stem}</p>
