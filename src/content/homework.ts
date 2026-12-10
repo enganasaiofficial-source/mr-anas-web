@@ -1,4 +1,5 @@
 import 'server-only'
+import { FIRST_SEC_PRACTICAL_1_TOFAS_MCQ } from './first-sec-tofas'
 
 /**
  * الواجبات — the homework bank.
@@ -5856,6 +5857,21 @@ export const HOMEWORK: readonly Homework[] = [
     maxWords: 120,
     mcq: PRACTICAL_1_TOFAS_MCQ,
     essay: [],
+    sections: 'axis',
+    kind: 'bank',
+  },
+  {
+    slug: 'first-sec-practical-1-tofas',
+    grade: 'first_sec',
+    lecture: 'العملي الأول',
+    title: 'بنك توفاس — ٥ نماذج × ٢٠ سؤال',
+    lesson: 'كيريو JavaScript · الفصول من ١ لـ ١٧',
+    // Half of 100 — pass_ratio 0.5 in education/assessment-design.md.
+    passMark: 50,
+    maxWords: 120,
+    mcq: FIRST_SEC_PRACTICAL_1_TOFAS_MCQ,
+    essay: [],
+    // The axis is the model (النموذج الأول ← الخامس): a heading per twenty.
     sections: 'axis',
     kind: 'bank',
   },

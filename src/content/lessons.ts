@@ -313,6 +313,19 @@ export const LESSONS: readonly Lesson[] = [
     youtubeId: 'nBJ6XlyYYjo',
     bookletUrl: '/files/booklets/first-sec-unit-3.pdf',
   },
+  {
+    slug: 'practical-1',
+    grade: 'first_sec',
+    // Beside the units, not inside one; not a week number.
+    n: 3.7,
+    kind: 'practical',
+    eyebrow: 'العملي الأول · منصة كيريو',
+    title: 'مراجعة توفاس — كيريو من ١ لـ ١٧',
+    blurb:
+      'الـ١٧ فصل في فيديو واحد، والـ٨ أشكال للغلط في أسئلة توفاس، ومعاهم ١٠٠ سؤال في ٥ نماذج بتصحيح فوري.',
+    homeworkSlug: 'first-sec-practical-1-tofas',
+    platformHelpUrl: 'https://youtu.be/zjIHczoedKc',
+  },
 ]
 
 /**
@@ -533,7 +546,10 @@ function practicalSteps(lesson: Lesson): LessonStep[] {
       key: 'video',
       n: 1,
       title: 'اتفرّج على المراجعة',
-      body: 'الـ٣٠ فصل في فيديو واحد مجاني — كل مفهوم بكوده وناتجه في الـConsole.',
+      body:
+        lesson.grade === 'first_sec'
+          ? 'الفصول من ١ لـ ١٧ في فيديو واحد مجاني — والـ٨ أشكال للغلط في أسئلة توفاس.'
+          : 'الـ٣٠ فصل في فيديو واحد مجاني — كل مفهوم بكوده وناتجه في الـConsole.',
       state: lesson.youtubeId ? 'ready' : 'soon',
       meta: lesson.youtubeId ? 'فوق في الصفحة' : undefined,
       note: lesson.youtubeId ? undefined : 'فيديو المراجعة بينزل قريب على يوتيوب.',
@@ -542,7 +558,10 @@ function practicalSteps(lesson: Lesson): LessonStep[] {
       key: 'homework',
       n: 2,
       title: 'حل بنك توفاس',
-      body: '٢٥ سؤال زي امتحان توفاس — توقّع الـConsole واختار البرنامج — بتصحيح فوري.',
+      body:
+        lesson.grade === 'first_sec'
+          ? '٥ نماذج × ٢٠ سؤال زي امتحان توفاس — توقّع الـConsole واختار البرنامج — بتصحيح فوري.'
+          : '٢٥ سؤال زي امتحان توفاس — توقّع الـConsole واختار البرنامج — بتصحيح فوري.',
       href: bank ? `/homework/${bank.slug}` : undefined,
       meta: bank
         ? `${toArabicDigits(bank.mcq.length + bank.essay.length)} سؤال · ${toArabicDigits(homeworkMarks(bank))} درجة`
