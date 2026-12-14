@@ -13,7 +13,19 @@ import { getSupabaseAdmin, resolveConfig } from '@/lib/supabase'
 export const DEVICE_COOKIE = 'watch_dev'
 export const SLUG = /^[a-z0-9-]{4,64}$/
 
-export type WatchPage = { slug: string; eyebrow: string; title: string; drive_file_id: string; expires_at: string | null }
+export type WatchPart = { title: string; drive_file_id: string }
+
+export type WatchPage = {
+  slug: string
+  eyebrow: string
+  title: string
+  drive_file_id: string
+  expires_at: string | null
+  /** No code needed: the link is enough (migration 018). */
+  open: boolean
+  /** The lecture's videos in order; null when it is the single drive_file_id. */
+  parts: WatchPart[] | null
+}
 
 function secret() {
   return deriveSecret(process.env.DASHBOARD_SESSION_SECRET, resolveConfig().key)
@@ -38,13 +50,13 @@ export async function getWatchPage(slug: string): Promise<WatchPage | null> {
   if (!SLUG.test(slug)) return null
   const { data, error } = await getSupabaseAdmin()
     .from('watch_pages')
-    .select('slug, eyebrow, title, drive_file_id, expires_at')
+    .select('*') // not a column list: the page must also work before migration 018 is run
     .eq('slug', slug)
     .maybeSingle()
   if (error) throw error
   if (!data) return null
   if (data.expires_at && new Date(data.expires_at) < new Date()) return null
-  return data
+  return { ...data, open: data.open ?? false, parts: data.parts ?? null }
 }
 
 /** Has this device already claimed a code for this page? */

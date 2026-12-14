@@ -9,6 +9,9 @@ import { DEVICE_COOKIE, deviceHasAccess, getWatchPage } from '@/lib/watch'
  * A lecture behind one-student codes (migration 017). The Drive file id comes
  * from the database and is rendered ONLY after this device has claimed a code,
  * so the page source holds nothing worth sharing until then.
+ *
+ * A page marked `open` (migration 018) skips the codes, and a lecture recorded
+ * in several parts shows them in order on the same page.
  */
 export const dynamic = 'force-dynamic'
 
@@ -23,7 +26,8 @@ export default async function WatchPage({ params }: { params: Promise<{ slug: st
   if (!page) notFound()
 
   const deviceId = (await cookies()).get(DEVICE_COOKIE)?.value
-  const allowed = await deviceHasAccess(page.slug, deviceId)
+  const allowed = page.open || (await deviceHasAccess(page.slug, deviceId))
+  const parts = page.parts ?? []
 
   return (
     <div className="bg-navy-deep py-10 sm:py-14">
@@ -36,17 +40,22 @@ export default async function WatchPage({ params }: { params: Promise<{ slug: st
 
             {allowed ? (
               <div className="mt-6">
-                <div className="relative w-full overflow-hidden rounded-xl bg-black" style={{ aspectRatio: '16 / 9' }}>
-                  <iframe
-                    src={`https://drive.google.com/file/d/${page.drive_file_id}/preview`}
-                    title={page.title}
-                    allow="autoplay; fullscreen"
-                    allowFullScreen
-                    className="absolute inset-0 h-full w-full border-0"
-                  />
-                </div>
+                {parts.length > 0 ? (
+                  <ol className="space-y-10">
+                    {parts.map((part, i) => (
+                      <li key={part.drive_file_id}>
+                        <h2 className="mb-3 text-subtitle font-bold text-ink">
+                          <span className="text-gold">الجزء {i + 1}:</span> {part.title}
+                        </h2>
+                        <DriveVideo id={part.drive_file_id} title={part.title} />
+                      </li>
+                    ))}
+                  </ol>
+                ) : (
+                  <DriveVideo id={page.drive_file_id} title={page.title} />
+                )}
                 <p className="mt-4 text-sm text-ink-muted">
-                  الكود ده متفعّل على الجهاز ده بس. لو الفيديو ما اشتغلش، حدّث الصفحة.
+                  {page.open ? '' : 'الكود ده متفعّل على الجهاز ده بس. '}لو الفيديو ما اشتغلش، حدّث الصفحة.
                 </p>
               </div>
             ) : (
@@ -55,6 +64,21 @@ export default async function WatchPage({ params }: { params: Promise<{ slug: st
           </div>
         </div>
       </Container>
+    </div>
+  )
+}
+
+function DriveVideo({ id, title }: { id: string; title: string }) {
+  return (
+    <div className="relative w-full overflow-hidden rounded-xl bg-black" style={{ aspectRatio: '16 / 9' }}>
+      <iframe
+        src={`https://drive.google.com/file/d/${id}/preview`}
+        title={title}
+        loading="lazy"
+        allow="autoplay; fullscreen"
+        allowFullScreen
+        className="absolute inset-0 h-full w-full border-0"
+      />
     </div>
   )
 }
