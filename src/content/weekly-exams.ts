@@ -46,7 +46,7 @@ export const WEEKLY_EXAMS: WeeklyExam[] = [
 
 export const WEEKLY = {
   grade: 'الصف الثاني بكالوريا · البرمجة والذكاء الاصطناعي',
-  minutes: 60,
+  minutes: 90,
   questions: 40,
   marks: 70,
   instantMarks: 40,
@@ -77,7 +77,7 @@ export const LESSON_NAMES: Record<string, string> = {
 }
 
 export const WEEKLY_RULES: string[] = [
-  'الوقت ساعة واحدة، وبيبدأ أول ما تدوس «ابدأ».',
+  'الوقت ساعة ونص، وبيبدأ أول ما تدوس «ابدأ».',
   'محاولة واحدة بس لكل رقم في كل امتحان.',
   'الامتحانات بالترتيب: امتحان الأسبوع الجديد بيفتح لك بعد ما تخلّص اللي قبله.',
   'لو النت قطع أو الموبايل قفل، ادخل تاني بنفس الاسم والرقم: هتلاقي إجاباتك، والوقت ماشي.',

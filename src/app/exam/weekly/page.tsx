@@ -20,7 +20,7 @@ const ar = (n: number | string) => toArabicDigits(n)
 
 export const metadata: Metadata = {
   title: 'امتحان الجمعة الشامل',
-  description: `كل جمعة امتحان شامل أصعب من اللي قبله. ساعة، ${ar(WEEKLY.questions)} سؤال، ${ar(WEEKLY.marks)} درجة.`,
+  description: `كل جمعة امتحان شامل أصعب من اللي قبله. ساعة ونص، ${ar(WEEKLY.questions)} سؤال، ${ar(WEEKLY.marks)} درجة.`,
   alternates: { canonical: '/exam/weekly' },
 }
 
@@ -38,7 +38,7 @@ export default function WeeklyExamPage() {
             </p>
 
             <dl className="mt-6 grid grid-cols-3 gap-3 border-y border-navy-line py-4 text-center">
-              <Fact label="الزمن" value="ساعة" />
+              <Fact label="الزمن" value="ساعة ونص" />
               <Fact label="الأسئلة" value={ar(WEEKLY.questions)} />
               <Fact label="الدرجة" value={ar(WEEKLY.marks)} />
             </dl>
