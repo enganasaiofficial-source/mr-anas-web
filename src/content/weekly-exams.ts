@@ -12,8 +12,8 @@
  *  - 40 questions, 60 minutes, 70 marks: 28 mcq + 6 term = 40 marked on the
  *    spot; 6 essays = 30 marked by the owner and Claude from time to time.
  *  - One attempt per phone per exam. After handing in: the instant mark and
- *    which lessons the mistakes were in — never the right answers, because the
- *    exam stays open for weeks.
+ *    which lessons the mistakes were in. Once the essays are marked, a PDF report
+ *    with the right answers (owner, 2026-12-19; before that answers were never shown).
  *  - 90% of 70 or more → 5% discount, adding up exam after exam, capped at 50%,
  *    spent once on any package (the team marks it spent on the dashboard).
  *

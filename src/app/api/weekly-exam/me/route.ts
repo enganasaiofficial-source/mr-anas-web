@@ -6,6 +6,8 @@ import { normalizeName } from '@/lib/name'
 import { normalizeArabic } from '@/lib/arabic'
 import { getUnitExamStore } from '@/lib/unit-exam-store'
 import { netHash } from '@/lib/unit-exam-server'
+import { resultKey, resultToken } from '@/lib/results'
+import { WEEKLY_REPORTS } from '@/content/results-weekly'
 import { attemptOver, balanceFor, finishAttempt, publicResult, type PublicResult } from '@/lib/weekly-exam-server'
 
 export const runtime = 'nodejs'
@@ -30,6 +32,8 @@ type Row = {
   state: 'before' | 'locked' | 'available' | 'in_progress' | 'done' | 'closed'
   receipt: string | null
   result: PublicResult | null
+  /** The student's encrypted PDF report, once the essays are marked and it is published. */
+  report: { token: string; key: string; name: string } | null
 }
 
 export async function POST(req: Request) {
@@ -56,7 +60,7 @@ export async function POST(req: Request) {
   for (const [i, exam] of WEEKLY_EXAMS.entries()) {
     const a = attempts[i]
     const phase = weeklyPhase(exam, now)
-    const base = { slug: exam.slug, n: exam.n, title: exam.title, scope: exam.scope, opensAt: exam.opensAt, receipt: null, result: null }
+    const base = { slug: exam.slug, n: exam.n, title: exam.title, scope: exam.scope, opensAt: exam.opensAt, receipt: null, result: null, report: null }
     if (!a) {
       const state: Row['state'] = phase === 'before' ? 'before' : phase === 'closed' ? 'closed' : prevOver ? 'available' : 'locked'
       rows.push({ ...base, state })
@@ -70,7 +74,11 @@ export async function POST(req: Request) {
     }
     const done = await finishAttempt(a, net)
     if (done.result) results.push(done.result)
-    rows.push({ ...base, state: 'done', receipt: done.attempt.receipt_code, result: done.result ? publicResult(done.result) : null })
+    const reportToken = resultToken(a.id, exam.slug)
+    const report = done.result?.finalized_at && WEEKLY_REPORTS[exam.slug]?.has(reportToken)
+      ? { token: reportToken, key: resultKey(a.id, exam.slug), name: `تقرير امتحان الجمعة ${exam.n} - ${a.full_name}.pdf` }
+      : null
+    rows.push({ ...base, state: 'done', receipt: done.attempt.receipt_code, result: done.result ? publicResult(done.result) : null, report })
     prevOver = true
   }
 
@@ -80,5 +88,5 @@ export async function POST(req: Request) {
     name: taken[0]?.full_name ?? null,
     exams: rows,
     discount: { percent: balance.percent, exams: balance.exams.length, cap: WEEKLY.discountCap, perExam: WEEKLY.discountPerExam },
-  })
+  }, { headers: { 'Cache-Control': 'no-store' } })
 }

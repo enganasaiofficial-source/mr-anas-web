@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { toArabicDigits } from '@/lib/arabic'
 import { nameError } from '@/lib/name'
+import { importSealKey, openSealed, savePdf } from '@/lib/sealed-file'
 import { ExamRoom } from '@/components/unit-exam/ExamRoom'
 import { Dua } from '@/components/unit-exam/Dua'
 import type { AnswerValue, PublicUnitExam } from '@/components/unit-exam/types'
@@ -35,6 +36,8 @@ type Result = {
   finalized: boolean
 }
 
+type Report = { token: string; key: string; name: string }
+
 type ExamRow = {
   slug: string
   n: number
@@ -44,6 +47,7 @@ type ExamRow = {
   state: 'before' | 'locked' | 'available' | 'in_progress' | 'done' | 'closed'
   receipt: string | null
   result: Result | null
+  report: Report | null
 }
 
 type Me = { exams: ExamRow[]; discount: { percent: number; exams: number; cap: number; perExam: number } }
@@ -262,12 +266,39 @@ export function WeeklyHub() {
               </button>
             )}
             {e.state === 'done' && e.result && <Marks r={e.result} compact />}
+            {e.report && <ReportButton slug={e.slug} report={e.report} />}
             {e.state === 'done' && !e.result && (
               <p className="mt-3 text-sm text-ink-muted">اتسلّم. النتيجة هتظهر هنا قريب.</p>
             )}
           </li>
         ))}
       </ol>
+    </div>
+  )
+}
+
+/** `.sealed`, not `.bin`: Internet Download Manager hijacks every .bin fetch and the page gets an empty 204. */
+function ReportButton({ slug, report }: { slug: string; report: Report }) {
+  const [state, setState] = useState<'idle' | 'busy' | 'failed'>('idle')
+
+  async function download() {
+    setState('busy')
+    try {
+      savePdf(await openSealed(await importSealKey(report.key), slug, `${report.token}.sealed`), report.name)
+      setState('idle')
+    } catch {
+      setState('failed')
+    }
+  }
+
+  return (
+    <div className="mt-4">
+      <button type="button" disabled={state === 'busy'} onClick={() => void download()}
+        className="w-full rounded bg-gold py-3 font-extrabold text-navy-deep disabled:opacity-60">
+        {state === 'busy' ? 'بينزل…' : '📄 نزّل تقريرك (PDF)'}
+      </button>
+      <p className="mt-2 text-xs text-ink-muted">ورقتك بإجاباتك والإجابات الصح وشرحها، وملاحظات المقالي، وتراجع إيه.</p>
+      {state === 'failed' && <p role="alert" className="mt-2 text-sm font-bold text-red-300">التقرير منزلش. جرّب تاني.</p>}
     </div>
   )
 }
@@ -339,7 +370,7 @@ function ResultCard({ done, onBack }: { done: Done; onBack: () => void }) {
         <p className="mt-4 text-body text-ink-muted">النتيجة هتظهر في صفحة «رصيدي» قريب.</p>
       )}
       <p className="mt-4 text-xs text-ink-muted">
-        المقالي بيتصحح بعدين، ودرجته والإجمالي بيظهروا في صفحة الامتحان. والإجابات الصح مش بتظهر، عشان الامتحان لسه مفتوح لباقي الطلبة.
+        المقالي بيتصحح بعدين، ودرجته والإجمالي بيظهروا في صفحة الامتحان، ومعاهم تقرير PDF فيه الإجابات الصح وشرحها.
       </p>
       {done.receipt && (
         <div className="mx-auto mt-6 max-w-xs rounded border border-gold/50 bg-gold/10 p-4">

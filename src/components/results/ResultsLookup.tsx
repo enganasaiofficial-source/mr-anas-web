@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import { site } from '@/content/site'
+import { importSealKey, openSealed, savePdf } from '@/lib/sealed-file'
 
 type Offer = 'self' | 'friend' | 'full' | 'friend2' | 'top2' | null
 type ResultFile = { kind: string; label: string; name: string; path: string }
@@ -13,21 +14,7 @@ type Center = { first: string; score: number; of: number; rank: number; tied: bo
 type Exam = { slug: string; title: string; center: Center | null; results: { token: string; key: string }[] }
 type Shown = { slug: string; title: string; center: Center | null; found: Opened[] }
 
-const base = (slug: string) => `/files/results/${slug}/`
 const ar = (n: number) => n.toLocaleString('ar-EG')
-
-async function importKey(b64: string) {
-  const raw = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0))
-  return crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['decrypt'])
-}
-
-/** Fetch one sealed file (12-byte nonce + AES-GCM ciphertext) and open it. */
-async function open(key: CryptoKey, slug: string, path: string) {
-  const res = await fetch(base(slug) + path)
-  if (!res.ok) throw new Error('fetch')
-  const buf = new Uint8Array(await res.arrayBuffer())
-  return crypto.subtle.decrypt({ name: 'AES-GCM', iv: buf.slice(0, 12) }, key, buf.slice(12))
-}
 
 /**
  * The results page: type the number you sat the exam with, get your report
@@ -60,8 +47,8 @@ export function ResultsLookup() {
       for (const ex of body.exams as Exam[]) {
         const found: Opened[] = []
         for (const r of ex.results) {
-          const key = await importKey(r.key)
-          const meta = JSON.parse(new TextDecoder().decode(await open(key, ex.slug, `${r.token}.meta`))) as Meta
+          const key = await importSealKey(r.key)
+          const meta = JSON.parse(new TextDecoder().decode(await openSealed(key, ex.slug, `${r.token}.meta`))) as Meta
           found.push({ ...meta, key, slug: ex.slug })
         }
         out.push({ slug: ex.slug, title: ex.title, center: ex.center, found })
@@ -77,15 +64,7 @@ export function ResultsLookup() {
   async function download(r: Opened, f: ResultFile) {
     setDownloading(f.path)
     try {
-      const pdf = await open(r.key, r.slug, f.path)
-      const url = URL.createObjectURL(new Blob([pdf], { type: 'application/pdf' }))
-      const a = document.createElement('a')
-      a.href = url
-      a.download = f.name
-      document.body.appendChild(a)
-      a.click()
-      a.remove()
-      setTimeout(() => URL.revokeObjectURL(url), 60_000)
+      savePdf(await openSealed(r.key, r.slug, f.path), f.name)
     } catch {
       setError('الملف منزلش. جرّب تاني.')
     } finally {

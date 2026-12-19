@@ -71,7 +71,7 @@ export function previousExam(exam: WeeklyExam): WeeklyExam | null {
   return WEEKLY_EXAMS.find((e) => e.n === exam.n - 1) ?? null
 }
 
-/** What the student sees: marks and the lessons to revise — never an answer. */
+/** What the student sees: marks and the lessons to revise; the answers come in the PDF report. */
 export type PublicResult = {
   autoScore: number
   autoMax: number

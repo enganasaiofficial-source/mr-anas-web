@@ -103,7 +103,7 @@ export default async function WeeklyResultsPage() {
             ))}
 
             <Link href="/exam/weekly" className="mt-8 block rounded bg-gold py-3 text-center font-extrabold text-navy-deep">
-              تفاصيل درجتك والدروس اللي تراجعها
+              نزّل تقريرك بالإجابات الصح (PDF)
             </Link>
           </div>
         </div>
