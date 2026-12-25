@@ -6,6 +6,7 @@
 export const WEEKLY_REPORTS: Readonly<Record<string, ReadonlySet<string>>> = {
   'weekly-01': new Set([
     '1111ec0bbc51aa73443ddf7b',
+    '1454b788f0df067ce4815ba3',
     '1a1556dec97fdb0854ff5004',
     '20300985bab37544295b6e46',
     '2ab19957ccd1dee597a8999e',
@@ -13,6 +14,7 @@ export const WEEKLY_REPORTS: Readonly<Record<string, ReadonlySet<string>>> = {
     '36aa44bf5727dd792b2f0463',
     '4a37b14885a043de85dae75c',
     '4e7cdae90c55ddc81213b266',
+    '521a11aeb09ca3f6cc6b45e1',
     '5796929f0544f2ded32a8378',
     '5eda9709ac5ba77645a72dca',
     '66100f4e46d6d7f7c3237cc0',
@@ -24,6 +26,7 @@ export const WEEKLY_REPORTS: Readonly<Record<string, ReadonlySet<string>>> = {
     'b2b65fc62c7802a8acc5b0da',
     'be0b41348309bd16e7e72ef7',
     'befd1e573c7efb93c6e518d9',
+    'c0f61426635a3fbed8d3db45',
     'cc7a497672edf2a7ee713b1f',
     'd4e8fda67a19b1bcf31506cc',
     'dacc6c4b521a5bbfc33f3752',
@@ -35,10 +38,14 @@ export const WEEKLY_REPORTS: Readonly<Record<string, ReadonlySet<string>>> = {
   ]),
   'weekly-02': new Set([
     '1899905d64cc933e21e51659',
+    '1baf8e4e82b0509b0620f62f',
     '229b9a21ba00b7266ebac9a1',
+    '6babf5bd28b802617764b89f',
+    '91745897de2f5cfd4fb4d2d6',
     '96bf48d522a0c8c04a7d41a3',
     'bdc974a3abb14e6827f0aa9e',
     'c6f22567d2b337eb30ebeec2',
+    'e05a3aa72ea70260fc76ecaa',
     'e654be8c67febe72a0861efd',
     'ecdcf024ba1c1c0fa1d6b6dc',
     'ee366d1b19cf4623386ad5a3',
