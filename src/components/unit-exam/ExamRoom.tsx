@@ -428,7 +428,7 @@ export function ExamRoom({
       <style>{EXAM_CSS}</style>
 
       {/* ── sticky bar ──────────────────────────────────────────────────── */}
-      <div className="sticky top-0 z-30 border-b border-navy-line bg-navy-deep/95 backdrop-blur">
+      <div className="sticky top-0 z-30 exam-bar border-b border-navy-line backdrop-blur">
         <div className="mx-auto flex max-w-3xl items-center gap-2 px-3 py-2.5 sm:px-5">
           <div
             role="timer"
@@ -539,7 +539,7 @@ export function ExamRoom({
 
         {!submitted && (
           <button type="button" onClick={() => (timeUp ? void handIn() : setConfirmOpen(true))}
-            className="mt-10 w-full rounded bg-gold py-4 text-lg font-extrabold text-navy-deep">
+            className="mt-10 w-full rounded bg-gold-brand py-4 text-lg font-extrabold text-navy-deep">
             سلّم الامتحان
           </button>
         )}
@@ -560,7 +560,7 @@ export function ExamRoom({
               return (
                 <button key={it.id} type="button" onClick={() => jump(it.id)}
                   className={`relative h-11 rounded text-sm font-extrabold ${
-                    ok ? 'bg-gold text-navy-deep' : 'border border-navy-line text-ink'
+                    ok ? 'bg-gold-brand text-navy-deep' : 'border border-navy-line text-ink'
                   }`}>
                   {it.n === 0 ? '🎁' : ar(it.n)}
                   {fl && <span className="absolute -top-1 -left-1 h-3 w-3 rounded-full bg-sky-500" />}
@@ -596,7 +596,7 @@ export function ExamRoom({
             <button type="button" className="exam-btn h-12" onClick={() => setConfirmOpen(false)}>
               ارجع للامتحان
             </button>
-            <button type="button" className="h-12 rounded bg-gold font-extrabold text-navy-deep disabled:opacity-60"
+            <button type="button" className="h-12 rounded bg-gold-brand font-extrabold text-navy-deep disabled:opacity-60"
               disabled={handing === 'busy'} onClick={() => void handIn()}>
               {handing === 'busy' ? 'بيتسلّم…' : 'سلّم نهائيًا'}
             </button>
@@ -621,7 +621,7 @@ function Question({ item, flagged, onFlag, children }: {
     <section id={`q-${item.id}`} className="exam-q scroll-mt-28">
       <div className="mb-3 flex items-center gap-2">
         <span className="exam-n">{ar(item.n)}</span>
-        {'star' in item && item.star && <span className="rounded bg-gold px-2 py-0.5 text-xs font-extrabold text-navy-deep">★ سؤال التميّز</span>}
+        {'star' in item && item.star && <span className="rounded bg-gold-brand px-2 py-0.5 text-xs font-extrabold text-navy-deep">★ سؤال التميّز</span>}
         <span className="exam-mark">[{markLabel(item.marks)}]</span>
         <button type="button" onClick={onFlag}
           className={`ms-auto rounded px-2.5 py-1 text-xs font-bold ${flagged ? 'bg-sky-500 text-white' : 'border border-navy-line text-ink-muted'}`}>
@@ -713,7 +713,7 @@ function DmzBody({ item, value, disabled, onChange, onPaste }: {
               {nums.map((n) => (
                 <button key={n} type="button" disabled={disabled}
                   onClick={() => { const x = [...v.place]; x[j] = n; onChange({ ...v, place: x }) }}
-                  className={`h-10 w-10 rounded font-extrabold ${v.place[j] === n ? 'bg-gold text-navy-deep' : 'border border-navy-line text-ink'}`}>
+                  className={`h-10 w-10 rounded font-extrabold ${v.place[j] === n ? 'bg-gold-brand text-navy-deep' : 'border border-navy-line text-ink'}`}>
                   {n}
                 </button>
               ))}
@@ -759,7 +759,7 @@ function MatrixBody({ item, value, disabled, onChange, onPaste }: {
                   } ${isMark(r, c) ? 'ring-4 ring-gold' : ''}`}>
                   {'value' in cell ? cell.value : (
                     <>
-                      <span className="absolute end-1 top-1 grid h-5 w-5 place-items-center rounded-full bg-gold text-[11px] text-navy-deep">{ar(cell.blank)}</span>
+                      <span className="absolute end-1 top-1 grid h-5 w-5 place-items-center rounded-full bg-gold-brand text-[11px] text-navy-deep">{ar(cell.blank)}</span>
                       <input size={1} className="exam-gap !m-0 !w-full !min-w-0 !max-w-full" disabled={disabled} value={v.cells[cell.blank - 1]} onPaste={onPaste}
                         placeholder={`(${ar(cell.blank)})`}
                         onChange={(e) => { const x = [...v.cells]; x[cell.blank - 1] = e.target.value; onChange({ ...v, cells: x }) }} />
@@ -825,7 +825,7 @@ function TfBody({ item, value, disabled, onChange, onPaste }: {
         {(['T', 'F'] as const).map((j) => (
           <button key={j} type="button" disabled={disabled} onClick={() => onChange({ ...v, judge: j })}
             className={`h-12 rounded border text-lg font-extrabold ${
-              v.judge === j ? 'border-gold bg-gold text-navy-deep' : 'border-navy-line text-ink'
+              v.judge === j ? 'border-gold bg-gold-brand text-navy-deep' : 'border-navy-line text-ink'
             }`}>
             {j === 'T' ? '✓ صح' : '✗ خطأ'}
           </button>
@@ -889,7 +889,7 @@ function NestedBody({ item, value, disabled, onChange, onPaste }: {
               {LEVELS.map((l) => (
                 <button key={l} type="button" disabled={disabled}
                   onClick={() => { const n = [...v.ex]; n[j] = l; onChange({ ...v, ex: n }) }}
-                  className={`h-10 w-10 rounded font-extrabold ${v.ex[j] === l ? 'bg-gold text-navy-deep' : 'border border-navy-line text-ink'}`}>
+                  className={`h-10 w-10 rounded font-extrabold ${v.ex[j] === l ? 'bg-gold-brand text-navy-deep' : 'border border-navy-line text-ink'}`}>
                   {l}
                 </button>
               ))}
@@ -911,7 +911,7 @@ function TimelineBody({ item, value, disabled, onChange }: {
       <div className="mt-4 grid gap-2 sm:grid-cols-2">
         {item.cards.map((c) => (
           <div key={c.key} className="flex gap-2.5 rounded border border-navy-line bg-navy-soft p-3">
-            <span className="exam-n !h-7 !w-7 shrink-0 !bg-gold !text-sm !text-navy-deep">{c.key}</span>
+            <span className="exam-n !h-7 !w-7 shrink-0 !bg-gold-brand !text-sm !text-navy-deep">{c.key}</span>
             <span className="text-[calc(0.95rem*var(--exam-scale))] leading-relaxed text-ink">{c.text}</span>
           </div>
         ))}
@@ -979,7 +979,7 @@ function Sheet({ title, onClose, children }: { title: string; onClose: () => voi
   return (
     <div className="fixed inset-0 z-40 flex items-end justify-center bg-black/60 sm:items-center" onClick={onClose}>
       <div role="dialog" aria-modal="true" aria-label={title} onClick={(e) => e.stopPropagation()}
-        className="max-h-[85vh] w-full max-w-lg overflow-y-auto rounded-t-2xl bg-navy-deep p-5 sm:rounded-2xl">
+        className="max-h-[85vh] w-full max-w-lg overflow-y-auto rounded-t-2xl exam-sheet p-5 sm:rounded-2xl">
         <div className="mb-4 flex items-center justify-between">
           <h3 className="text-lg font-extrabold text-ink">{title}</h3>
           <button type="button" onClick={onClose} className="exam-btn" aria-label="اقفل">✕</button>
@@ -1066,15 +1066,23 @@ function answered(item: ExamItem | undefined, v: AnswerValue | undefined): boole
 }
 
 const EXAM_CSS = `
+.unit-exam{--exam-field:#0A1526}
+.unit-exam .exam-bar{background:rgb(13 27 51/.95)}
+.unit-exam .exam-sheet{background:#0D1B33}
+.surface-light .unit-exam{--exam-field:#fff}
+.surface-light .unit-exam .exam-bar{background:rgb(255 255 255/.96)}
+.surface-light .unit-exam .exam-sheet{background:#fff}
+.surface-light .unit-exam .exam-q{background:#fff}
+.surface-light .unit-exam .text-red-400{color:#b91c1c}
 .unit-exam .exam-q{position:relative;z-index:0;margin-top:1rem;border:1px solid rgb(var(--navy-line));border-radius:.75rem;padding:1rem;background:rgb(var(--navy-soft)/.35)}
 .unit-exam .exam-stem,.unit-exam .exam-opt{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 .unit-exam .exam-stem{font-size:calc(1.06rem*var(--exam-scale));font-weight:700;line-height:1.9;color:rgb(var(--ink))}
 .unit-exam .exam-opt{font-size:calc(1rem*var(--exam-scale));line-height:1.7;color:rgb(var(--ink))}
 .unit-exam .exam-n{display:inline-grid;place-items:center;width:2rem;height:2rem;border-radius:999px;border:2px solid rgb(var(--ink)/.6);font-weight:800;color:rgb(var(--ink))}
-.unit-exam .exam-mark{font-size:.8rem;font-weight:800;color:#CBA352}
+.unit-exam .exam-mark{font-size:.8rem;font-weight:800;color:rgb(var(--gold))}
 .unit-exam .exam-sec{display:flex;align-items:center;gap:.6rem;border-inline-start:4px solid #CBA352;background:rgb(var(--navy-soft));border-radius:.5rem;padding:.7rem .9rem;font-size:calc(1.1rem*var(--exam-scale));font-weight:800;color:rgb(var(--ink))}
 .unit-exam .exam-sec-n{display:inline-grid;place-items:center;width:1.7rem;height:1.7rem;border-radius:999px;background:#CBA352;color:#0D1B33;font-size:.9rem}
-.unit-exam .exam-input{width:100%;border:1px solid rgb(var(--navy-line));border-radius:.5rem;background:#0A1526;color:rgb(var(--ink));padding:.75rem .9rem;font-size:calc(1rem*var(--exam-scale));line-height:1.7}
+.unit-exam .exam-input{width:100%;border:1px solid rgb(var(--navy-line));border-radius:.5rem;background:var(--exam-field);color:rgb(var(--ink));padding:.75rem .9rem;font-size:calc(1rem*var(--exam-scale));line-height:1.7}
 .unit-exam .exam-input:focus,.unit-exam .exam-gap:focus{outline:2px solid #CBA352;outline-offset:1px}
 .unit-exam .exam-gap{display:inline-block;width:11rem;max-width:70%;margin:0 .3rem;border:0;border-bottom:2px solid #CBA352;background:transparent;color:rgb(var(--ink));text-align:center;font-weight:800;font-size:calc(1rem*var(--exam-scale))}
 .unit-exam .exam-btn{border:1px solid rgb(var(--navy-line));border-radius:.5rem;padding:.4rem .75rem;font-size:.85rem;font-weight:800;color:rgb(var(--ink))}

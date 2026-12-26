@@ -2,7 +2,8 @@ import { NextResponse } from 'next/server'
 import { z } from 'zod'
 import { getUnitExamStore } from '@/lib/unit-exam-store'
 import { netHash, readPass } from '@/lib/unit-exam-server'
-import { finishAttempt, publicResult } from '@/lib/weekly-exam-server'
+import { finishAttempt, publicResult, weekAttempts } from '@/lib/weekly-exam-server'
+import { paperBySlug } from '@/lib/weekly-exam-versions'
 
 export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
@@ -22,7 +23,8 @@ export async function POST(req: Request) {
   if (!parsed.success) return NextResponse.json({ ok: false }, { status: 400 })
 
   const pass = readPass(parsed.data.token)
-  if (!pass || !pass.slug.startsWith('weekly-')) return NextResponse.json({ ok: false, reason: 'bad_pass' }, { status: 401 })
+  const exam = pass && paperBySlug(pass.slug)?.exam
+  if (!pass || !exam) return NextResponse.json({ ok: false, reason: 'bad_pass' }, { status: 401 })
 
   const attempt = await getUnitExamStore().getAttempt(pass.aid)
   if (!attempt) return NextResponse.json({ ok: false, reason: 'bad_pass' }, { status: 401 })
@@ -32,6 +34,6 @@ export async function POST(req: Request) {
     ok: true,
     receipt: done.attempt.receipt_code,
     at: done.attempt.submitted_at,
-    result: done.result ? publicResult(done.result) : null,
+    result: done.result ? publicResult(done.result, await weekAttempts(exam, attempt.phone)) : null,
   })
 }

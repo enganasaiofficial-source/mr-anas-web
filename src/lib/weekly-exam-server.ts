@@ -3,7 +3,8 @@ import { getUnitExamStore, type Attempt } from '@/lib/unit-exam-store'
 import { getWeeklyExamStore, type WeeklyResult } from '@/lib/weekly-exam-store'
 import { markInstant, discountBalance } from '@/lib/weekly-exam-grade'
 import { answersHash, receiptCode } from '@/lib/unit-exam-server'
-import { LESSON_NAMES, WEEKLY, WEEKLY_EXAMS, type WeeklyExam } from '@/content/weekly-exams'
+import { LESSON_NAMES, WEEKLY, WEEKLY_EXAMS, type WeeklyExam, type WeeklyVersion } from '@/content/weekly-exams'
+import { countsForDiscount, paperBySlug, papersOf, roleOf, type Role } from '@/lib/weekly-exam-versions'
 import type { AnswerValue } from '@/components/unit-exam/types'
 
 /**
@@ -71,6 +72,13 @@ export function previousExam(exam: WeeklyExam): WeeklyExam | null {
   return WEEKLY_EXAMS.find((e) => e.n === exam.n - 1) ?? null
 }
 
+/** Every attempt of one number in one week (one or two versions). */
+export async function weekAttempts(exam: WeeklyExam, phone: string): Promise<Attempt[]> {
+  const store = getUnitExamStore()
+  const found = await Promise.all(papersOf(exam).map((p) => store.findAttempt(p.slug, phone)))
+  return found.filter((a) => a !== null)
+}
+
 /** What the student sees: marks and the lessons to revise; the answers come in the PDF report. */
 export type PublicResult = {
   autoScore: number
@@ -83,9 +91,12 @@ export type PublicResult = {
   maxScore: number
   qualifies: boolean
   finalized: boolean
+  version: WeeklyVersion
+  role: Role
 }
 
-export function publicResult(r: WeeklyResult): PublicResult {
+/** `week`: this student's attempts in the same week, which decide exam or training. */
+export function publicResult(r: WeeklyResult, week: Attempt[]): PublicResult {
   return {
     autoScore: r.auto_score,
     autoMax: r.auto_max,
@@ -97,8 +108,10 @@ export function publicResult(r: WeeklyResult): PublicResult {
     essayMax: r.max_score - r.auto_max,
     total: r.total,
     maxScore: r.max_score,
-    qualifies: r.qualifies,
+    qualifies: r.qualifies && countsForDiscount(r.exam_slug, week),
     finalized: Boolean(r.finalized_at),
+    version: paperBySlug(r.exam_slug)?.version ?? 'hard',
+    role: roleOf(r.exam_slug, week),
   }
 }
 
@@ -107,6 +120,10 @@ export async function balanceFor(phone: string, results?: WeeklyResult[]) {
   const weekly = getWeeklyExamStore()
   const rs = results ?? (await weekly.resultsByPhone(phone))
   const spent = (await weekly.redemptionsByPhone(phone)).flatMap((r) => r.exam_slugs)
-  const qualifying = rs.filter((r) => r.qualifies).map((r) => r.exam_slug)
+  const qualifying: string[] = []
+  for (const r of rs.filter((x) => x.qualifies)) {
+    const exam = paperBySlug(r.exam_slug)?.exam
+    if (countsForDiscount(r.exam_slug, exam?.easySlug ? await weekAttempts(exam, phone) : [])) qualifying.push(r.exam_slug)
+  }
   return discountBalance(qualifying, spent, WEEKLY.discountPerExam, WEEKLY.discountCap)
 }

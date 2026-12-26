@@ -16,7 +16,7 @@ import { readFileSync, writeFileSync } from 'node:fs'
 import { exit } from 'node:process'
 
 const slugs = process.argv.slice(2)
-if (!slugs.length || slugs.some((s) => !/^weekly-\d{2}$/.test(s))) {
+if (!slugs.length || slugs.some((s) => !/^weekly-\d{2}e?$/.test(s))) {
   console.error('usage: node scripts/weekly-exam-sql.mjs weekly-01 [weekly-02 ...]')
   exit(1)
 }

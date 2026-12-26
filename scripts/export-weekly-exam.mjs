@@ -22,5 +22,9 @@ const full = await Promise.all(attempts.map(async (a) => ({
 })))
 const paper = must(await db.from('unit_exam_papers').select('slug, updated_at').like('slug', 'weekly-%'))
 const keys = must(await db.from('weekly_exam_keys').select('slug, updated_at').like('slug', 'weekly-%'))
+// Two versions a week: the attempt that started first is the exam, the other is training (its essays are not marked).
+const sibling = slug.endsWith('e') ? slug.slice(0, -1) : `${slug}e`
+const others = new Map(must(await db.from('unit_exam_attempts').select('phone, started_at').eq('exam_slug', sibling).limit(1000)).map((a) => [a.phone, a.started_at]))
+for (const a of full) a.role = others.has(a.phone) && Date.parse(others.get(a.phone)) < Date.parse(a.started_at) ? 'training' : 'exam'
 fs.writeFileSync(out, JSON.stringify({ slug, exported_at: new Date().toISOString(), attempts: full }, null, 1))
-console.log(JSON.stringify({ attempts: full.length, submitted: full.filter((a) => a.submitted_at).length, results: results.length, paper, keys }))
+console.log(JSON.stringify({ attempts: full.length, training: full.filter((a) => a.role === 'training').length, submitted: full.filter((a) => a.submitted_at).length, results: results.length, paper, keys }))

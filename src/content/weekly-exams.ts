@@ -17,10 +17,20 @@
  *  - 90% of 70 or more → 5% discount, adding up exam after exam, capped at 50%,
  *    spent once on any package (the team marks it spent on the dashboard).
  *
+ * Owner (2026-12-26): from week 4, two versions a week. The student takes one as
+ * the exam and the other opens afterwards as training; the discount is for the
+ * hard version only. The easy version needs no earlier exam, so a new student
+ * can begin with it (lib/weekly-exam-versions.ts).
+ *
  * Egypt is on standard time (+02:00) all of December and January.
  */
+export type WeeklyVersion = 'easy' | 'hard'
+
 export type WeeklyExam = {
+  /** The hard version — the only one in weeks 1 to 3. */
   slug: string
+  /** The easy version, from week 4. */
+  easySlug?: string
   n: number
   title: string
   scope: string
@@ -51,6 +61,7 @@ export const WEEKLY_EXAMS: WeeklyExam[] = [
   },
   {
     slug: 'weekly-04',
+    easySlug: 'weekly-04e',
     n: 4,
     title: 'امتحان الجمعة الشامل · الأسبوع ٤',
     scope: 'الترم الأول كله: الوحدات ١ و٢ و٣ و٤',
@@ -92,13 +103,17 @@ export const LESSON_NAMES: Record<string, string> = {
 
 export const WEEKLY_RULES: string[] = [
   'الوقت ساعة ونص، وبيبدأ أول ما تدوس «ابدأ».',
-  'محاولة واحدة بس لكل رقم في كل امتحان.',
-  'الامتحانات بالترتيب: امتحان الأسبوع الجديد بيفتح لك بعد ما تخلّص اللي قبله.',
+  'من الأسبوع ٤ كل امتحان له نسختين: سهلة وصعبة. بتختار واحدة تمتحنها، والاختيار نهائي.',
+  'بعد ما تسلّم، النسخة التانية بتفتح لك تدريب: بيتصحح فيها الاختيار والمصطلح بس، ومن غير خصم.',
+  'محاولة واحدة بس لكل رقم في كل نسخة.',
+  'النسخة السهلة بتفتح لأي حد. والنسخة الصعبة بالترتيب: بتفتح بعد ما تخلّص امتحان الأسبوع اللي قبلها.',
   'لو النت قطع أو الموبايل قفل، ادخل تاني بنفس الاسم والرقم: هتلاقي إجاباتك، والوقت ماشي.',
   'النسخ واللصق ممنوعين، وخروجك من صفحة الامتحان بيتسجّل.',
   'الاختيار والمصطلح بيتصححوا أول ما تسلّم. والمقالي بيتصحح بعدين، ودرجته والإجمالي بيظهروا في نفس الصفحة.',
-  'اللي يجيب ٩٠٪ أو أكتر في امتحان ياخد خصم ٥٪، والخصم بيتجمع من كل امتحان لحد ٥٠٪، ويتصرف مرة واحدة على أي باقة.',
+  'اللي يجيب ٩٠٪ أو أكتر في النسخة الصعبة ياخد خصم ٥٪، والخصم بيتجمع من كل امتحان لحد ٥٠٪، ويتصرف مرة واحدة على أي باقة.',
 ]
+
+export const VERSION_NAMES: Record<WeeklyVersion, string> = { easy: 'النسخة السهلة', hard: 'النسخة الصعبة' }
 
 export type WeeklyPhase = 'before' | 'open' | 'closed'
 
@@ -109,8 +124,4 @@ export function weeklyPhase(exam: WeeklyExam, now: number): WeeklyPhase {
   if (now < Date.parse(exam.opensAt)) return 'before'
   if (now < Date.parse(WEEKLY.closesAt)) return 'open'
   return 'closed'
-}
-
-export function weeklyBySlug(slug: string): WeeklyExam | undefined {
-  return WEEKLY_EXAMS.find((e) => e.slug === slug)
 }

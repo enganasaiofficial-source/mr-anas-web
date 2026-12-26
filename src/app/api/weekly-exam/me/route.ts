@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server'
 import { z } from 'zod'
-import { WEEKLY, WEEKLY_EXAMS, weeklyPhase } from '@/content/weekly-exams'
+import { VERSION_NAMES, WEEKLY, WEEKLY_EXAMS, weeklyPhase, type WeeklyVersion } from '@/content/weekly-exams'
 import { normalizePhone, EG_MOBILE } from '@/lib/phone'
 import { normalizeName } from '@/lib/name'
 import { normalizeArabic } from '@/lib/arabic'
@@ -9,6 +9,7 @@ import { netHash } from '@/lib/unit-exam-server'
 import { resultKey, resultToken } from '@/lib/results'
 import { WEEKLY_REPORTS } from '@/content/results-weekly'
 import { attemptOver, balanceFor, finishAttempt, publicResult, type PublicResult } from '@/lib/weekly-exam-server'
+import { papersOf, roleOf, WEEKLY_PAPERS, type Role } from '@/lib/weekly-exam-versions'
 
 export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
@@ -23,18 +24,18 @@ export const dynamic = 'force-dynamic'
  */
 const Body = z.object({ name: z.string().max(120), phone: z.string().max(30) })
 
-type Row = {
+type VersionRow = {
   slug: string
-  n: number
-  title: string
-  scope: string
-  opensAt: string
-  state: 'before' | 'locked' | 'available' | 'in_progress' | 'done' | 'closed'
+  version: WeeklyVersion
+  role: Role
+  /** `training` = open as training; `training_locked` = opens once the exam is handed in. */
+  state: 'before' | 'locked' | 'available' | 'training' | 'training_locked' | 'in_progress' | 'done' | 'closed'
   receipt: string | null
   result: PublicResult | null
   /** The student's encrypted PDF report, once the essays are marked and it is published. */
   report: { token: string; key: string; name: string } | null
 }
+type Week = { n: number; title: string; scope: string; opensAt: string; versions: VersionRow[] }
 
 export async function POST(req: Request) {
   const parsed = Body.safeParse(await req.json().catch(() => null))
@@ -46,7 +47,7 @@ export async function POST(req: Request) {
 
   const store = getUnitExamStore()
   const now = Date.now()
-  const attempts = (await Promise.all(WEEKLY_EXAMS.map((e) => store.findAttempt(e.slug, phone))))
+  const attempts = (await Promise.all(WEEKLY_PAPERS.map((p) => store.findAttempt(p.slug, phone))))
   const fold = (s: string) => normalizeArabic(normalizeName(s)).replace(/\s+/g, '')
   const taken = attempts.filter((a) => a !== null)
   if (taken.length && !taken.some((a) => fold(a!.full_name) === fold(parsed.data.name))) {
@@ -54,39 +55,47 @@ export async function POST(req: Request) {
   }
 
   const net = netHash(req)
-  const rows: Row[] = []
+  const weeks: Week[] = []
   const results = []
   let prevOver = true
-  for (const [i, exam] of WEEKLY_EXAMS.entries()) {
-    const a = attempts[i]
+  for (const exam of WEEKLY_EXAMS) {
     const phase = weeklyPhase(exam, now)
-    const base = { slug: exam.slug, n: exam.n, title: exam.title, scope: exam.scope, opensAt: exam.opensAt, receipt: null, result: null, report: null }
-    if (!a) {
-      const state: Row['state'] = phase === 'before' ? 'before' : phase === 'closed' ? 'closed' : prevOver ? 'available' : 'locked'
-      rows.push({ ...base, state })
-      prevOver = false
-      continue
+    const papers = papersOf(exam)
+    const week = taken.filter((a) => papers.some((p) => p.slug === a.exam_slug))
+    const versions: VersionRow[] = []
+    for (const { slug, version } of papers) {
+      const a = week.find((x) => x.exam_slug === slug)
+      const base = { slug, version, role: week.length && !a ? 'training' as const : roleOf(slug, week), receipt: null, result: null, report: null }
+      if (!a) {
+        const state: VersionRow['state'] =
+          phase !== 'open' ? phase
+          : week.length ? (week.every((x) => attemptOver(x, now)) ? 'training' : 'training_locked')
+          : version === 'easy' || prevOver ? 'available' : 'locked'
+        versions.push({ ...base, state })
+        continue
+      }
+      if (!attemptOver(a, now)) {
+        versions.push({ ...base, state: 'in_progress' })
+        continue
+      }
+      const done = await finishAttempt(a, net)
+      if (done.result) results.push(done.result)
+      const reportToken = resultToken(a.id, slug)
+      const label = papers.length > 1 ? ` - ${VERSION_NAMES[version]}` : ''
+      const report = done.result?.finalized_at && WEEKLY_REPORTS[slug]?.has(reportToken)
+        ? { token: reportToken, key: resultKey(a.id, slug), name: `تقرير امتحان الجمعة ${exam.n}${label} - ${a.full_name}.pdf` }
+        : null
+      versions.push({ ...base, state: 'done', receipt: done.attempt.receipt_code, result: done.result ? publicResult(done.result, week) : null, report })
     }
-    if (!attemptOver(a, now)) {
-      rows.push({ ...base, state: 'in_progress' })
-      prevOver = false
-      continue
-    }
-    const done = await finishAttempt(a, net)
-    if (done.result) results.push(done.result)
-    const reportToken = resultToken(a.id, exam.slug)
-    const report = done.result?.finalized_at && WEEKLY_REPORTS[exam.slug]?.has(reportToken)
-      ? { token: reportToken, key: resultKey(a.id, exam.slug), name: `تقرير امتحان الجمعة ${exam.n} - ${a.full_name}.pdf` }
-      : null
-    rows.push({ ...base, state: 'done', receipt: done.attempt.receipt_code, result: done.result ? publicResult(done.result) : null, report })
-    prevOver = true
+    weeks.push({ n: exam.n, title: exam.title, scope: exam.scope, opensAt: exam.opensAt, versions })
+    prevOver = week.some((a) => attemptOver(a, now))
   }
 
   const balance = await balanceFor(phone, results)
   return NextResponse.json({
     ok: true,
     name: taken[0]?.full_name ?? null,
-    exams: rows,
+    weeks,
     discount: { percent: balance.percent, exams: balance.exams.length, cap: WEEKLY.discountCap, perExam: WEEKLY.discountPerExam },
   }, { headers: { 'Cache-Control': 'no-store' } })
 }

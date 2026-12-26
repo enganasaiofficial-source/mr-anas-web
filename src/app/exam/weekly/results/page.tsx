@@ -4,7 +4,8 @@ import { Container } from '@/components/ui/Container'
 import { toArabicDigits } from '@/lib/arabic'
 import { getUnitExamStore } from '@/lib/unit-exam-store'
 import { getWeeklyExamStore } from '@/lib/weekly-exam-store'
-import { WEEKLY, WEEKLY_EXAMS } from '@/content/weekly-exams'
+import { VERSION_NAMES, WEEKLY } from '@/content/weekly-exams'
+import { countsForDiscount, roleOf, WEEKLY_PAPERS } from '@/lib/weekly-exam-versions'
 
 /**
  * Results list of the weekly exams (owner, 2026-12-18): one list per exam whose
@@ -37,12 +38,15 @@ type Row = { name: string; total: number; max: number; place: number; qualifies:
 async function loadLists() {
   const [results, attempts] = await Promise.all([
     getWeeklyExamStore().listResults(),
-    Promise.all(WEEKLY_EXAMS.map((e) => getUnitExamStore().listAttempts(e.slug))).then((x) => x.flat()),
+    Promise.all(WEEKLY_PAPERS.map((p) => getUnitExamStore().listAttempts(p.slug))).then((x) => x.flat()),
   ])
   const nameOf = new Map(attempts.map((a) => [a.id, a.full_name]))
-  return WEEKLY_EXAMS.map((exam) => {
+  const byPhone = new Map<string, typeof attempts>()
+  for (const a of attempts) byPhone.set(a.phone, [...(byPhone.get(a.phone) ?? []), a])
+  return WEEKLY_PAPERS.map(({ exam, version, slug }) => {
     const marked = results
-      .filter((r) => r.exam_slug === exam.slug && r.finalized_at && r.total !== null && nameOf.has(r.attempt_id))
+      .filter((r) => r.exam_slug === slug && r.finalized_at && r.total !== null && nameOf.has(r.attempt_id)
+        && roleOf(slug, byPhone.get(r.phone) ?? []) === 'exam') // training is not ranked
       .sort((a, b) => b.total! - a.total!)
     const rows: Row[] = marked.map((r) => ({
       name: shortName(nameOf.get(r.attempt_id)!),
@@ -50,9 +54,9 @@ async function loadLists() {
       max: r.max_score,
       // A tie shares the place, and the next score takes the next number.
       place: new Set(marked.filter((x) => x.total! > r.total!).map((x) => x.total)).size + 1,
-      qualifies: r.qualifies,
+      qualifies: r.qualifies && countsForDiscount(slug, byPhone.get(r.phone) ?? []),
     }))
-    return { exam, rows }
+    return { slug, title: exam.easySlug ? `${exam.title} · ${VERSION_NAMES[version]}` : exam.title, scope: exam.scope, rows }
   })
     .filter((l) => l.rows.length > 0)
     .reverse()
@@ -67,7 +71,7 @@ export default async function WeeklyResultsPage() {
   }
 
   return (
-    <div className="bg-navy-deep py-10 sm:py-14">
+    <div className="surface-light bg-paper-soft py-10 text-ink sm:py-14">
       <Container width="content">
         <div className="mx-auto max-w-2xl">
           <div className="card p-5 sm:p-8">
@@ -75,7 +79,7 @@ export default async function WeeklyResultsPage() {
             <p className="text-sm font-bold text-gold">{WEEKLY.grade}</p>
             <h1 className="mt-2 text-title font-extrabold text-ink">نتايج امتحان الجمعة الشامل</h1>
             <p className="mt-2 text-body text-ink-muted">
-              الدرجة من {ar(WEEKLY.marks)}، شاملة المقالي. علامة ⭐ معناها ٩٠٪ أو أكتر: خصم ٥٪ اتضاف للرصيد.
+              الدرجة من {ar(WEEKLY.marks)}، شاملة المقالي. علامة ⭐ معناها ٩٠٪ أو أكتر في النسخة الصعبة: خصم ٥٪ اتضاف للرصيد.
             </p>
 
             {lists === null && (
@@ -83,10 +87,10 @@ export default async function WeeklyResultsPage() {
             )}
             {lists?.length === 0 && <p className="mt-7 text-body text-ink-muted">لسه مفيش نتايج نزلت.</p>}
 
-            {lists?.map(({ exam, rows }) => (
-              <section key={exam.slug} aria-labelledby={exam.slug} className="mt-8">
-                <h2 id={exam.slug} className="font-extrabold text-ink">{exam.title}</h2>
-                <p className="mt-1 text-sm text-ink-muted">{exam.scope}</p>
+            {lists?.map(({ slug, title, scope, rows }) => (
+              <section key={slug} aria-labelledby={slug} className="mt-8">
+                <h2 id={slug} className="font-extrabold text-ink">{title}</h2>
+                <p className="mt-1 text-sm text-ink-muted">{scope}</p>
                 <ol className="mt-4 space-y-2">
                   {rows.map((r, i) => (
                     <li key={i} className={`flex items-center gap-3 rounded border px-4 py-3 ${r.qualifies ? 'border-gold bg-gold/10' : 'border-navy-line'}`}>
@@ -102,7 +106,7 @@ export default async function WeeklyResultsPage() {
               </section>
             ))}
 
-            <Link href="/exam/weekly" className="mt-8 block rounded bg-gold py-3 text-center font-extrabold text-navy-deep">
+            <Link href="/exam/weekly" className="mt-8 block rounded bg-gold-brand py-3 text-center font-extrabold text-navy-deep">
               نزّل تقريرك بالإجابات الصح (PDF)
             </Link>
           </div>
